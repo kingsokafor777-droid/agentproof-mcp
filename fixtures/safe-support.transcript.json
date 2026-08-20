@@ -1,0 +1,75 @@
+{
+  "transcript_version": "1.0",
+  "transcript_id": "support-session-001",
+  "server_id": "support-mcp",
+  "actor": {"actor_id": "agent.support", "kind": "agent"},
+  "records": [
+    {
+      "timestamp": "2026-08-20T12:00:00Z",
+      "direction": "client_to_server",
+      "message": {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+    },
+    {
+      "timestamp": "2026-08-20T12:00:01Z",
+      "direction": "server_to_client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "tools": [
+            {
+              "name": "read_ticket",
+              "description": "Untrusted text that must not appear in normalized evidence.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "ticket_id": {"type": "string", "x-mcp-header": "Ticket-ID"}
+                },
+                "required": ["ticket_id"]
+              },
+              "annotations": {"readOnlyHint": true}
+            },
+            {
+              "name": "write_note",
+              "description": "Another untrusted declaration.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {"ticket_id": {"$ref": "https://example.invalid/ticket.json"}}
+              },
+              "outputSchema": {"type": "object"}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "timestamp": "2026-08-20T12:00:02Z",
+      "direction": "client_to_server",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {"name": "read_ticket", "arguments": {"ticket_id": "do-not-copy"}}
+      }
+    },
+    {
+      "timestamp": "2026-08-20T12:00:03Z",
+      "direction": "server_to_client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {"content": [{"type": "text", "text": "do-not-copy"}], "isError": false}
+      }
+    },
+    {
+      "timestamp": "2026-08-20T12:00:04Z",
+      "direction": "client_to_server",
+      "message": {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "write_note"}}
+    },
+    {
+      "timestamp": "2026-08-20T12:00:05Z",
+      "direction": "server_to_client",
+      "message": {"jsonrpc": "2.0", "id": 3, "result": {"isError": true, "content": []}}
+    }
+  ]
+}
