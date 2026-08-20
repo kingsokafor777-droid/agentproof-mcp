@@ -544,7 +544,15 @@ def _timestamp(value: Any, path: str) -> datetime:
     if not isinstance(value, str):
         raise McpTranscriptError(f"{path} must be an ISO-8601 timestamp string.")
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if value.endswith("Z"):
+            try:
+                parsed = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%fZ").replace(
+                    tzinfo=timezone.utc
+                )
+            except ValueError:
+                parsed = datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        else:
+            parsed = datetime.fromisoformat(value)
     except ValueError as error:
         raise McpTranscriptError(f"{path} must be an ISO-8601 timestamp string.") from error
     if parsed.tzinfo is None or parsed.utcoffset() is None:
